@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>令和8年度 夏まつりバザー前売り券 注文フォーム</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* スクロールバーを少し目立たなくする */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans pb-28">
+
+  <div class="max-w-lg mx-auto bg-gray-100 shadow-sm min-h-screen">
+    <!-- ヘッダー -->
+    <header class="bg-sky-500 text-white py-5 px-4 rounded-b-xl shadow-md sticky top-0 z-40">
+      <h1 class="text-xl font-extrabold text-center tracking-wider">夏まつりバザー<br>前売り券 注文フォーム</h1>
+      <p class="text-center text-xs mt-2 opacity-90">遠賀中央幼稚園保護者会</p>
+    </header>
+
+    <!-- 注意事項 -->
+    <div class="p-4 mt-2">
+      <section class="bg-yellow-50 p-4 rounded-lg shadow-sm border-l-4 border-yellow-400">
+        <h2 class="font-bold text-yellow-800 mb-2 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          お知らせ・注意事項
+        </h2>
+        <ul class="text-xs text-yellow-700 list-disc pl-5 space-y-1.5">
+          <li>申込期限：<strong class="text-red-600">令和8年7月6日(月) ※期限厳守</strong></li>
+          <li>※ぞうきん、※幼稚園のお菓子屋さんは<strong>前売り券のみ</strong>の販売となります。</li>
+          <li>当日券は数が限られており、前売り券より値上げして販売します。</li>
+          <li>バザーの収益金は保護者会費の補助として園児一人ひとりに還元されます。</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 注文者情報フォーム -->
+    <div class="px-4 mb-4">
+      <section class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <h2 class="font-bold text-gray-800 mb-4 border-b pb-2">ご注文者様情報</h2>
+        <div class="mb-4">
+          <label class="block text-sm font-bold text-gray-700 mb-1">保護者名 <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded ml-1">必須</span></label>
+          <input type="text" id="parent-name" placeholder="例：遠賀 太郎" class="w-full border border-gray-300 rounded p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-50">
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-bold text-gray-700 mb-1">子どもの名前 <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded ml-1">必須</span></label>
+          <input type="text" id="child-name" placeholder="例：遠賀 花子" class="w-full border border-gray-300 rounded p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-50">
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-1">電話番号 <span class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded ml-1">必須</span></label>
+          <input type="tel" id="phone" placeholder="例：090-1234-5678" class="w-full border border-gray-300 rounded p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-50">
+        </div>
+      </section>
+    </div>
+
+    <!-- 商品リストコンテナ -->
+    <div id="products-container" class="px-4 space-y-4">
+      <!-- JSで動的に生成されます -->
+    </div>
+
+    <!-- 備考欄 -->
+    <div class="px-4 mt-4 mb-8">
+      <section class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <label class="block text-sm font-bold text-gray-700 mb-2">備考欄 <span class="bg-gray-300 text-gray-700 text-[10px] px-1.5 py-0.5 rounded ml-1">任意</span></label>
+        <textarea id="notes" rows="3" class="w-full border border-gray-300 rounded p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-gray-50 text-sm" placeholder="何か連絡事項がございましたらご記入ください。"></textarea>
+      </section>
+    </div>
+  </div>
+
+  <!-- フローティングカート（合計＆送信ボタン） -->
+  <div class="fixed bottom-0 w-full left-0 bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-50">
+    <div class="max-w-lg mx-auto p-3 flex justify-between items-center px-4">
+      <div class="flex flex-col">
+        <span class="text-[11px] text-gray-500 font-bold">合計金額 (税込)</span>
+        <span class="text-2xl font-extrabold text-gray-900 tracking-tight">¥<span id="total-amount">0</span></span>
+      </div>
+      <button onclick="submitOrder()" class="bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 px-6 rounded-full flex items-center gap-2 shadow-md transition-colors duration-200 active:scale-95">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992zm-15.656 2.399c-.19.0-.346-.153-.346-.341V8.583c0-.188.155-.34.346-.34.19 0 .346.152.346.34v3.438h2.09c.19 0 .345.153.345.341 0 .188-.155.341-.345.341h-2.436zm4.846-.341c0 .188-.155.341-.346.341-.191 0-.345-.153-.345-.341V8.583c0-.188.154-.34.345-.34.191 0 .346.152.346.34v3.779zm3.504-2.285v2.285c0 .188-.154.341-.345.341-.191 0-.346-.153-.346-.341V8.583c0-.188.155-.34.346-.34.407 0 1.272.0 1.621.41.246.289.445.698.445 1.171 0 .614-.268 1.077-.591 1.353-.162.138-.344.225-.499.278l.74 1.127c.061.092.057.211-.01.299-.068.087-.184.118-.285.076l-.87-.665c-.092-.07-.123-.197-.075-.299l.488-.738c-.287-.041-.854-.038-.854-.038v1.396c0 .188-.155.341-.346.341-.191 0-.345-.153-.345-.341V10.42h-1.428v.002h1.428z" />
+        </svg>
+        LINEで送信
+      </button>
+    </div>
+  </div>
+
+  <!-- エラー用モーダル -->
+  <div id="error-modal" class="fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center hidden z-[100] px-4 backdrop-blur-sm transition-opacity">
+    <div class="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl transform scale-100">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="bg-red-100 text-red-600 p-2 rounded-full">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        </div>
+        <h3 class="text-lg font-bold text-gray-800">入力内容をご確認ください</h3>
+      </div>
+      <div id="error-message" class="text-sm text-gray-600 mb-6 font-medium leading-relaxed"></div>
+      <button onclick="closeModal()" class="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 rounded-lg font-bold transition-colors active:scale-95">
+        閉じる
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // PDFから抽出した商品データ
+    const productsData = [
+      // 飲み物
+      { id: 'p1', name: 'グレープ', price: 110, desc: '紙パック', cat: '飲み物' },
+      { id: 'p2', name: 'アップル', price: 110, desc: '紙パック', cat: '飲み物' },
+      { id: 'p3', name: 'ヨーグルッペ', price: 110, desc: '紙パック', cat: '飲み物' },
+      { id: 'p4', name: '麦茶 500ml', price: 90, desc: 'ペットボトル', cat: '飲み物' },
+      { id: 'p5', name: 'Qooオレンジ 425ml', price: 130, desc: 'ペットボトル', cat: '飲み物' },
+      { id: 'p6', name: 'カルピスウォーター 500ml', price: 130, desc: 'ペットボトル', cat: '飲み物' },
+      { id: 'p7', name: 'コーラ 350ml', price: 130, desc: 'ペットボトル', cat: '飲み物' },
+      { id: 'p8', name: 'グリーンダカラ 600ml', price: 130, desc: 'ペットボトル', cat: '飲み物' },
+      { id: 'p9', name: 'ラムネ', price: 150, desc: 'ペットボトル(ラムネ瓶の形だよ!)', cat: '飲み物' },
+      { id: 'p10', name: 'アサヒ ノンアルビール', price: 130, desc: '缶 NEW! 夏ならでは! から揚げ、たこ焼きのお供に是非どうぞ!', cat: '飲み物' },
+      
+      // 食べ物
+      { id: 'p11', name: 'かき氷', price: 200, desc: 'NEW! 5種類のシロップから好きなものを選べます!', cat: '食べ物' },
+      { id: 'p12', name: 'ポテト', price: 300, desc: 'MAKES MOON (キッチンカー) ※当日購入分は直接お店でお支払い', cat: '食べ物' },
+      { id: 'p13', name: 'から揚げ', price: 300, desc: 'MAKES MOON (キッチンカー) ※当日購入分は直接お店でお支払い', cat: '食べ物' },
+      { id: 'p14', name: 'タコ焼き(大玉5玉) 素焼き', price: 550, desc: '米粉100%たこ焼きKINTAKO ※当日購入分は直接お店でお支払い', cat: '食べ物' },
+      { id: 'p15', name: 'タコ焼き(大玉5玉) ソース', price: 600, desc: '米粉100%たこ焼きKINTAKO ※当日購入分は直接お店でお支払い', cat: '食べ物' },
+      
+      // ゲーム・遊び
+      { id: 'p16', name: 'おめん', price: 500, desc: 'NEW!全21種! 人気のキャラクターは早い者勝ちになります!', cat: 'ゲーム・遊び' },
+      { id: 'p17', name: 'くじ', price: 170, desc: '', cat: 'ゲーム・遊び' },
+      { id: 'p18', name: 'ワークショップ (ふわもちスライム)', price: 170, desc: '', cat: 'ゲーム・遊び' },
+      { id: 'p19', name: 'ゲーム(わなげ)', price: 80, desc: '輪っかを投げて的に入れるゲームです。', cat: 'ゲーム・遊び' },
+      { id: 'p20', name: 'ゲーム(モグラたたき)', price: 80, desc: '穴から出てきたモグラの頭をたたくゲームです。', cat: 'ゲーム・遊び' },
+      { id: 'p21', name: 'ゲーム(さかなつり)', price: 80, desc: 'ビニールプールに入ったお魚を釣り上げるゲームです。', cat: 'ゲーム・遊び' },
+      { id: 'p22', name: '水風船ヨーヨー', price: 90, desc: '', cat: 'ゲーム・遊び' },
+      
+      // その他（前売りのみ）
+      { id: 'p23', name: '※ぞうきん 3枚', price: 100, desc: '終園式(7月17日)前のお渡しとなります。', cat: 'その他（前売りのみ）' },
+      { id: 'p24', name: '※幼稚園のお菓子屋さん', price: 200, desc: '自分の好きなお菓子を選べます 当日販売はありません。', cat: 'その他（前売りのみ）' }
+    ];
+
+    // 注文数の状態管理
+    let counts = {};
+    productsData.forEach(p => { counts[p.id] = 0; });
+
+    // 商品リストのレンダリング
+    function renderProducts() {
+      const container = document.getElementById('products-container');
+      const categories = ['飲み物', '食べ物', 'ゲーム・遊び', 'その他（前売りのみ）'];
+      
+      let html = '';
+      
+      categories.forEach(cat => {
+        const items = productsData.filter(p => p.cat === cat);
+        if(items.length === 0) return;
+        
+        // カテゴリヘッダー
+        let catColor = "bg-sky-100 text-sky-800";
+        if(cat === '食べ物') catColor = "bg-orange-100 text-orange-800";
+        if(cat === 'ゲーム・遊び') catColor = "bg-purple-100 text-purple-800";
+        if(cat === 'その他（前売りのみ）') catColor = "bg-emerald-100 text-emerald-800";
+
+        html += `
+          <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <h3 class="${catColor} px-4 py-2.5 font-bold text-sm tracking-wide border-b">${cat}</h3>
+            <div class="divide-y divide-gray-100">
+        `;
+          
+        items.forEach(item => {
+          html += `
+            <div class="p-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+              <div class="flex-1 pr-2">
+                <div class="font-bold text-gray-800 text-base">${item.name}</div>
+                ${item.desc ? `<div class="text-[11px] text-gray-500 mt-1 leading-snug">${item.desc}</div>` : ''}
+                <div class="text-sky-600 font-extrabold mt-1.5">¥${item.price}</div>
+              </div>
+              
+              <!-- 数量コントローラー -->
+              <div class="flex items-center justify-end gap-4 bg-gray-50 p-1.5 rounded-full border border-gray-200 w-max self-end sm:self-auto">
+                <button onclick="updateCount('${item.id}', -1)" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-gray-600 flex items-center justify-center font-bold text-xl active:bg-gray-100 select-none shadow-sm transition-colors">-</button>
+                <span id="count-${item.id}" class="w-6 text-center font-bold text-lg text-gray-800">${counts[item.id]}</span>
+                <button onclick="updateCount('${item.id}', 1)" class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center font-bold text-xl active:bg-sky-600 select-none shadow-sm transition-colors">+</button>
+              </div>
+            </div>
+          `;
+        });
+        
+        html += `</div></section>`;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    // 数量の更新処理
+    function updateCount(id, delta) {
+      const newVal = counts[id] + delta;
+      if (newVal >= 0 && newVal <= 99) {
+        counts[id] = newVal;
+        document.getElementById(`count-${id}`).innerText = counts[id];
+        updateTotal();
+      }
+    }
+
+    // 合計金額の計算と表示
+    function updateTotal() {
+      let total = 0;
+      productsData.forEach(p => {
+        total += p.price * counts[p.id];
+      });
+      document.getElementById('total-amount').innerText = total.toLocaleString();
+    }
+
+    // 注文送信（LINE連携）処理
+    function submitOrder() {
+      const pName = document.getElementById('parent-name').value.trim();
+      const cName = document.getElementById('child-name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+      
+      // バリデーション
+      let errors = [];
+      if (!pName) errors.push('・ 保護者名が入力されていません。');
+      if (!cName) errors.push('・ 子どもの名前が入力されていません。');
+      if (!phone) errors.push('・ 電話番号が入力されていません。');
+      
+      let total = 0;
+      let orderDetails = '';
+      productsData.forEach(p => {
+        const count = counts[p.id];
+        if (count > 0) {
+          const sub = p.price * count;
+          total += sub;
+          orderDetails += `${p.name} × ${count} = ${sub.toLocaleString()}円\n`;
+        }
+      });
+      
+      if (total === 0) {
+        errors.push('・ 商品が1つも選択されていません。');
+      }
+      
+      // エラーがあればモーダルを表示
+      if (errors.length > 0) {
+        showError(errors.join('<br>'));
+        return;
+      }
+      
+      // LINE送信用メッセージの構築
+      let message = `【夏まつりバザー前売り券注文】\n\n`;
+      message += `■ご注文者様情報\n`;
+      message += `保護者名: ${pName}\n`;
+      message += `子どもの名前: ${cName}\n`;
+      message += `電話番号: ${phone}\n\n`;
+      
+      message += `■ご注文内容\n`;
+      message += `------------------------\n`;
+      message += orderDetails;
+      message += `------------------------\n`;
+      message += `合計: ${total.toLocaleString()}円\n`;
+      
+      if (notes) {
+        message += `\n■備考欄\n${notes}\n`;
+      }
+      
+      // LINE URLスキームを使用して送信画面を開く
+      // 指定の公式アカウントID: @983sgfmn
+      const lineUrl = `https://line.me/R/oaMessage/@983sgfmn/?${encodeURIComponent(message)}`;
+      
+      // 新しいタブで開くか現在の画面で遷移するか（モバイルでの挙動安定のため location.href を使用）
+      location.href = lineUrl;
+    }
+
+    // エラーモーダルの制御
+    function showError(msg) {
+      document.getElementById('error-message').innerHTML = msg;
+      const modal = document.getElementById('error-modal');
+      modal.classList.remove('hidden');
+      // 少し遅らせて表示アニメーション用クラスを追加（オプション）
+    }
+
+    function closeModal() {
+      document.getElementById('error-modal').classList.add('hidden');
+    }
+
+    // 初期化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      updateTotal();
+    });
+  </script>
+</body>
+</html>
